@@ -6,8 +6,9 @@ A copy of https://evolve-living-world.wavypika.chatgpt.site/
 Settings → Pages → Source: "Deploy from a branch", Branch: `main`, folder `/ (root)`.
 The site will be at https://lejiyo09.github.io/hanil_grow/
 
-Pages has no server, so `static-api.js` answers the ranking API from localStorage:
-ranking works, but each browser only sees its own record.
+Pages has no server, so `static-api.js` answers the ranking API itself:
+- with Firebase when `firebase-config.js` has a config (shared ranking, see firebase/README.md)
+- otherwise from localStorage (each browser only sees its own record)
 
 ## Run locally
 ```

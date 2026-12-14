@@ -1,6 +1,7 @@
 // Static-hosting shim (GitHub Pages has no server).
-// Answers the game's /api/leaderboard requests from localStorage, so ranking
-// works without a backend. Records stay in this browser only.
+// Answers the game's /api/leaderboard requests:
+//  - with Firebase (Firestore) when firebase-config.js has a config: shared ranking
+//  - otherwise from localStorage: records stay in this browser only
 // When served by server.js (same origin with a real API), set
 // window.LW_USE_SERVER = true before this script to skip the shim.
 (function () {
@@ -21,10 +22,38 @@
   };
   var realFetch = window.fetch.bind(window);
 
+  var fb = null;
+  function firebase() {
+    if (fb) return fb;
+    fb = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = 'lib/firebase-ranking.js';
+      sc.onload = function () { resolve(window.LWRanking); };
+      sc.onerror = function () { fb = null; reject(new Error('랭킹 서버에 연결하지 못했어요.')); };
+      document.head.appendChild(sc);
+    });
+    return fb;
+  }
+  function viaFirebase(url, method, init) {
+    return firebase().then(function (api) {
+      if (method === 'POST') {
+        var d = {};
+        try { d = JSON.parse((init && init.body) || '{}'); } catch (e) {}
+        return api.post(d);
+      }
+      var m = /[?&]page=(\d+)/.exec(url);
+      return api.get(m ? Number(m[1]) : 1);
+    }).then(function (body) { return reply(body); }, function (err) {
+      console.error(err);
+      return reply({ error: (err && err.message) || '연결을 확인하고 다시 시도해 주세요.' }, 500);
+    });
+  }
+
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
     if (!/\/api\/leaderboard(\?|$)/.test(url)) return realFetch(input, init);
     var method = ((init && init.method) || 'GET').toUpperCase();
+    if (window.FIREBASE_CONFIG) return viaFirebase(url, method, init);
     var r = load();
 
     if (method === 'POST') {
