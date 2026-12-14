@@ -18,3 +18,6 @@ body.lw-body{background:#102a28!important;margin:0!important;padding:0!important
 @media(max-width:430px){.lw-ranking-head h2{font-size:21px}.lw-ranking-body{padding:15px 12px 20px}.lw-rank-list .lw-rank-avatar{display:none}.lw-rank-list th,.lw-rank-list td{padding:10px 7px}.lw-rank-era{max-width:66px;white-space:normal}.lw-rank-player b{font-size:10px}.lw-rank-join{padding:12px}.lw-rank-place{font-size:12px;min-width:20px}.podium .lw-rank-place{font-size:20px}.lw-rank-list th:first-child{width:37px}#lw-rank-submit{font-size:10px!important;padding:10px}.lw-ranking-profile p{max-width:175px}.lw-rank-footnote{font-size:8px}.lw-header nav{gap:20px}}
 
 #lw-rank-signout{grid-column:1/-1;justify-self:end;font-size:9px;color:#86a37e!important;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
+
+/* Page scroll fix: evolve.css locks html (overflow-y:hidden); the Living World layout needs normal page scrolling. */
+html{overflow-y:auto!important;overflow-x:hidden}
